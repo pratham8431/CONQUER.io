@@ -1,0 +1,13 @@
+export const LOOP_CLOSE_RADIUS_M = 50;       // meters — max distance start→end to close loop
+export const MIN_AREA_M2 = 1500;              // square meters — minimum territory size
+export const MAX_SPEED_KMH = 20;              // km/h — anti-cheat speed cap
+export const MAX_GPS_ACCURACY_M = 25;         // meters — max acceptable GPS accuracy
+export const MIN_RUN_POINTS = 10;             // minimum GPS samples required
+export const TELEPORT_THRESHOLD_M = 100;      // meters — max distance in < 5 seconds
+export const TELEPORT_THRESHOLD_S = 5;        // seconds
+export const TERRITORY_STRENGTH_DEFAULT = 1.0;
+export const GEOMETRY_SIMPLIFY_TOLERANCE = 0.00001; // ~1m tolerance for ST_Simplify
+export const MAP_STYLE = 'mapbox://styles/mapbox/dark-v11';
+export const DEFAULT_MAP_ZOOM = 15;
+export const GPS_BATCH_INTERVAL_MS = 5000;    // send GPS points every 5 seconds
+export const MAP_DEBOUNCE_MS = 300;           // debounce map moveend event
