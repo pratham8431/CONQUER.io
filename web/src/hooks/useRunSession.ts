@@ -6,7 +6,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { runsApi } from '@/lib/api';
 import { useGPS } from './useGPS';
 import { useLoopDetection } from './useLoopDetection';
-import { GPS_BATCH_INTERVAL_MS } from '@conquer/shared';
+import { GPS_BATCH_INTERVAL_MS, MAX_GPS_ACCURACY_M } from '@conquer/shared';
 import type { RunPoint } from '@conquer/shared';
 
 export function useRunSession() {
@@ -34,6 +34,8 @@ export function useRunSession() {
   const { position, error: gpsError } = useGPS({
     enabled: status === 'active' || status === 'loop_closeable',
     onPosition: (pos) => {
+      // Only record high-accuracy GPS points during a run
+      if (pos.accuracy > MAX_GPS_ACCURACY_M) return;
       addPoint(pos.lng, pos.lat);
       pendingPointsRef.current.push({
         lat: pos.lat,

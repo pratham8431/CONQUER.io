@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type mapboxgl from 'mapbox-gl';
 import { MapCanvas } from '@/components/map/MapCanvas';
@@ -24,52 +24,57 @@ export default function MapPage() {
   const { user, token } = useAuthStore();
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
-  const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' | 'info' } | null>(
-    null
-  );
+  const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' | 'info' } | null>(null);
 
   const { status, points, startTime, lastCapture, reset } = useRunStore();
   const { handleStart, handleStop } = useRunSession();
   const { distanceToCloseM } = useLoopDetection(points);
   const { position } = useGPS({ enabled: true });
 
-  // Redirect to login if unauthenticated
-  if (!token || !user) {
-    router.push('/login');
-    return null;
-  }
-
+  // ALL hooks must be called before any conditional return
   const handleMapReady = useCallback((map: mapboxgl.Map) => {
     mapRef.current = map;
     setMapReady(true);
   }, []);
 
-  const handleStartRun = async () => {
+  const handleStartRun = useCallback(async () => {
     try {
       await handleStart();
     } catch {
       setToast({ msg: 'Failed to start run', type: 'error' });
     }
-  };
+  }, [handleStart]);
 
-  const handleStopRun = async () => {
+  const handleStopRun = useCallback(async () => {
     try {
       await handleStop();
     } catch {
       setToast({ msg: 'Failed to end run', type: 'error' });
     }
-  };
+  }, [handleStop]);
 
-  const handleDismissCapture = () => {
-    reset();
-  };
+  const handleDismissCapture = useCallback(() => reset(), [reset]);
+
+  // Fly to user's location on first GPS fix
+  const hasCenteredRef = useRef(false);
+  useEffect(() => {
+    if (mapReady && mapRef.current && position && !hasCenteredRef.current) {
+      hasCenteredRef.current = true;
+      mapRef.current.flyTo({ center: [position.lng, position.lat], zoom: 16, speed: 2 });
+    }
+  }, [mapReady, position]);
+
+  // Redirect AFTER all hooks
+  useEffect(() => {
+    if (!token || !user) router.push('/login');
+  }, [token, user, router]);
+
+  if (!token || !user) return null;
 
   return (
     <div className="relative w-full h-screen overflow-hidden">
-      {/* Map */}
       <MapCanvas onMapReady={handleMapReady} />
 
-      {/* Map layers (rendered after map is ready) */}
       {mapReady && mapRef.current && (
         <>
           <TerritoryLayer map={mapRef.current} />
@@ -80,14 +85,12 @@ export default function MapPage() {
         </>
       )}
 
-      {/* Capture overlay */}
       <CaptureOverlay
         capture={lastCapture}
         userColor={user.color}
         onDismiss={handleDismissCapture}
       />
 
-      {/* Run HUD — bottom overlay above nav */}
       <div className="absolute bottom-20 inset-x-0 flex flex-col items-center gap-3 pb-2 z-10">
         {(status === 'active' || status === 'loop_closeable') && (
           <>
@@ -103,7 +106,6 @@ export default function MapPage() {
         />
       </div>
 
-      {/* Toast */}
       {toast && <Toast message={toast.msg} type={toast.type} />}
 
       <BottomNav />

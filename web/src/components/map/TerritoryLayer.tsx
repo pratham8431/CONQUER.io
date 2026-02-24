@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import type mapboxgl from 'mapbox-gl';
+import type { FeatureCollection } from 'geojson';
 import { useMapStore } from '@/store/useMapStore';
 import { useTerritoriesInView } from '@/hooks/useTerritoriesInView';
 
@@ -19,7 +20,7 @@ export function TerritoryLayer({ map }: TerritoryLayerProps) {
 
   // Initialize source + layers once
   useEffect(() => {
-    const emptyFC: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+    const emptyFC: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
     map.addSource(SOURCE_ID, { type: 'geojson', data: emptyFC });
 
@@ -44,18 +45,20 @@ export function TerritoryLayer({ map }: TerritoryLayerProps) {
       },
     });
 
-    // Fetch territories on every viewport change (debounced in hook)
     const onMoveEnd = () => fetchForMap(map);
     map.on('moveend', onMoveEnd);
-
-    // Initial fetch
     fetchForMap(map);
 
     return () => {
       map.off('moveend', onMoveEnd);
-      if (map.getLayer(FILL_LAYER_ID)) map.removeLayer(FILL_LAYER_ID);
-      if (map.getLayer(LINE_LAYER_ID)) map.removeLayer(LINE_LAYER_ID);
-      if (map.getSource(SOURCE_ID)) map.removeSource(SOURCE_ID);
+      // Guard against map already being destroyed
+      try {
+        if (map.getLayer(FILL_LAYER_ID)) map.removeLayer(FILL_LAYER_ID);
+        if (map.getLayer(LINE_LAYER_ID)) map.removeLayer(LINE_LAYER_ID);
+        if (map.getSource(SOURCE_ID)) map.removeSource(SOURCE_ID);
+      } catch {
+        // Map was already removed
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
@@ -63,8 +66,12 @@ export function TerritoryLayer({ map }: TerritoryLayerProps) {
   // Update source data when territories change
   useEffect(() => {
     if (!territories) return;
-    const source = map.getSource(SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
-    source?.setData(territories as GeoJSON.FeatureCollection);
+    try {
+      const source = map.getSource(SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
+      source?.setData(territories as FeatureCollection);
+    } catch {
+      // Map not ready
+    }
   }, [map, territories]);
 
   return null;

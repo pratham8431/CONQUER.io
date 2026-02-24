@@ -30,9 +30,6 @@ export function useGPS({ onPosition, enabled = true }: UseGPSOptions = {}) {
 
     watchId.current = navigator.geolocation.watchPosition(
       (pos) => {
-        // Filter out low-accuracy readings
-        if (pos.coords.accuracy > MAX_GPS_ACCURACY_M) return;
-
         const gpsPos: GPSPosition = {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,

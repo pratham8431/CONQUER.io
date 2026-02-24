@@ -14,16 +14,18 @@ export interface RawPoint {
   recorded_at: Date | string;
 }
 
-export interface ValidationResult {
-  valid: true;
-  distance: number;
-  avgSpeed: number;
-  maxSpeed: number;
-  antiCheatScore: number;
-} | {
-  valid: false;
-  reason: string;
-}
+export type ValidationResult =
+  | {
+      valid: true;
+      distance: number;
+      avgSpeed: number;
+      maxSpeed: number;
+      antiCheatScore: number;
+    }
+  | {
+      valid: false;
+      reason: string;
+    };
 
 export function validateRun(points: RawPoint[]): ValidationResult {
   if (points.length < MIN_RUN_POINTS) {
