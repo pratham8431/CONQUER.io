@@ -6,7 +6,7 @@ import type mapboxgl from 'mapbox-gl';
 import { MapCanvas } from '@/components/map/MapCanvas';
 import { TerritoryLayer } from '@/components/map/TerritoryLayer';
 import { RunPolyline } from '@/components/map/RunPolyline';
-import { UserDot } from '@/components/map/UserDot';
+import { RunnerMarker } from '@/components/map/RunnerMarker';
 import { CaptureOverlay } from '@/components/map/CaptureOverlay';
 import { RunControls } from '@/components/run/RunControls';
 import { LoopIndicator } from '@/components/run/LoopIndicator';
@@ -81,7 +81,12 @@ export default function MapPage() {
           {(status === 'active' || status === 'loop_closeable') && (
             <RunPolyline map={mapRef.current} points={points} color={user.color} />
           )}
-          <UserDot map={mapRef.current} position={position} />
+          <RunnerMarker
+            map={mapRef.current}
+            position={position}
+            color={user.color}
+            isRecording={status === 'active' || status === 'loop_closeable'}
+          />
         </>
       )}
 

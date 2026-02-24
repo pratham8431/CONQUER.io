@@ -8,6 +8,8 @@ export interface GPSPosition {
   lng: number;
   accuracy: number;
   timestamp: number;
+  /** Device heading in degrees (0–360, clockwise from north). null when unavailable or stationary. */
+  heading: number | null;
 }
 
 interface UseGPSOptions {
@@ -34,6 +36,7 @@ export function useGPS({ onPosition, enabled = true }: UseGPSOptions = {}) {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
           accuracy: pos.coords.accuracy,
+          heading: pos.coords.heading,
           timestamp: pos.timestamp,
         };
 
